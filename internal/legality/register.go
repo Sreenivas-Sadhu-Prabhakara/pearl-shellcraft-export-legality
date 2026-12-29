@@ -173,6 +173,9 @@ func (r *Register) PutProduct(p Product, now time.Time) (Product, []string, erro
 		if err := p.Materials[i].Validate(); err != nil {
 			return p, nil, fmt.Errorf("material %d: %w", i+1, err)
 		}
+		if d, today := p.Materials[i].BFARDate, now.Format(DateLayout); p.Materials[i].BFARRef != "" && d > today {
+			return p, nil, fmt.Errorf("material %d: BFAR's answer is dated %s, after today (%s)", i+1, d, today)
+		}
 	}
 	for _, q := range r.Products {
 		if q.ID != p.ID && Normalise(q.Name) == Normalise(p.Name) {

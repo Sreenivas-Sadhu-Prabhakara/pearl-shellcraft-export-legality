@@ -248,13 +248,19 @@ func (s *Server) handleEvaluate(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, out)
 }
 
+// entryResponse is a sealed entry and, if a correction replaced it, which one:
+// a superseded declaration must never print as if it were current.
+type entryResponse struct {
+	legality.Entry
+	SupersededBy int `json:"supersededBy,omitempty"`
+}
+
 func (s *Server) handleEntry(w http.ResponseWriter, r *http.Request) {
 	seq, err := strconv.Atoi(r.URL.Query().Get("seq"))
-	var out *legality.Entry
+	var out *entryResponse
 	s.store.Read(func(reg *legality.Register) {
 		if err == nil && seq >= 1 && seq <= len(reg.Log) {
-			e := reg.Log[seq-1]
-			out = &e
+			out = &entryResponse{Entry: reg.Log[seq-1], SupersededBy: reg.SupersededBy()[seq]}
 		}
 	})
 	if out == nil {

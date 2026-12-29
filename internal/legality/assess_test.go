@@ -263,3 +263,39 @@ func contains(list []string, s string) bool {
 	}
 	return false
 }
+
+// Review, 29 Dec 2026: a name that matches several species but is none of them
+// ("freshwater pearl", the Akoya oyster Pinctada fucata) must not force the
+// maker to pick a wrong species. BFAR's written answer clears it, as it does an
+// unknown name; without that answer it stays open.
+func TestAmbiguousNameThatIsNoneOfTheCandidates(t *testing.T) {
+	for _, typed := range []string{"freshwater pearl", "Pinctada fucata"} {
+		key := "name:" + Normalise(typed)
+		m := Material{Name: typed, Part: "pearl", Source: "cultured"}
+		a := Assess(m, cites(notListed(key)))
+		if a.Level != LevelOpen || !hasLevel(a, LevelOpen, "none of these") {
+			t.Errorf("%q without BFAR's answer: level %s %+v", typed, a.Level, a.Findings)
+		}
+		m.BFARRef, m.BFARDate = "BFAR letter 2026-881", "2026-12-01"
+		a = Assess(m, cites(notListed(key)))
+		if a.Level != LevelConditions || a.Species != nil {
+			t.Errorf("%q with BFAR's answer: level %s species %v", typed, a.Level, a.Species)
+		}
+	}
+	// A real gold-lip shell typed as "mother of pearl" still cannot pass its size check by being left ambiguous.
+	if a := Assess(Material{Name: "mother of pearl", Part: "shell", Source: "wild"}, nil); a.Level != LevelOpen {
+		t.Errorf("ambiguous shell with no BFAR answer: %s", a.Level)
+	}
+}
+
+// Review, 29 Dec 2026: a first-time user who has not chosen a source yet was told
+// `source "" is not wild, cultured or unknown`. Say what to do instead.
+func TestEmptySourceSaysWhatToChoose(t *testing.T) {
+	err := Material{Name: "capiz", Part: "shell"}.Validate()
+	if err == nil || !strings.Contains(err.Error(), "choose where it came from") {
+		t.Errorf("empty source: %v", err)
+	}
+	if err := (Material{Name: "capiz", Part: "shell", Source: "farmed"}).Validate(); err == nil || !strings.Contains(err.Error(), `"farmed"`) {
+		t.Errorf("unknown source: %v", err)
+	}
+}

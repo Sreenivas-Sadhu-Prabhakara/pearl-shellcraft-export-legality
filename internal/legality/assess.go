@@ -84,6 +84,9 @@ func (m Material) Validate() error {
 	if !oneOf(m.Part, Parts) {
 		return fmt.Errorf("part %q is not shell or pearl", m.Part)
 	}
+	if m.Source == "" {
+		return fmt.Errorf("choose where it came from: gathered from the wild, cultured or farmed, or not known")
+	}
 	if !oneOf(m.Source, MaterialSrc) {
 		return fmt.Errorf("source %q is not wild, cultured or unknown", m.Source)
 	}
@@ -209,7 +212,15 @@ func Assess(m Material, cites func(key string) (CITESRecord, bool)) Assessment {
 			c, _ := SpeciesByKey(k)
 			names = append(names, c.Scientific)
 		}
-		add(LevelOpen, fmt.Sprintf("%q covers more than one species, and their rules differ: %s. Choose the species.", m.Name, strings.Join(names, "; ")))
+		// None of the candidates may be right ("freshwater pearl", "Pinctada fucata"): BFAR's answer is the way out, as for an unknown name,
+		// so a maker is never pushed into choosing a wrong species that then prints on the declaration.
+		text := fmt.Sprintf("%q covers more than one species, and their rules differ: %s. Choose the species. If it is none of these (a freshwater or Akoya pearl, for example), it is not in this tool's data: ask BFAR and record their written answer.", m.Name, strings.Join(names, "; "))
+		if bfar {
+			add(LevelNote, text)
+			add(LevelOK, bfarLine())
+		} else {
+			add(LevelOpen, text)
+		}
 	default:
 		if a.Label == "" {
 			a.Label = "(no name)"

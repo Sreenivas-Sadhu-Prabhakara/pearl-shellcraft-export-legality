@@ -268,3 +268,17 @@ func TestShipmentAndProductValidation(t *testing.T) {
 	}
 	_ = s
 }
+
+// Review, 29 Dec 2026: every other date in the tool is refused when it is after
+// today; BFAR's answer was not.
+func TestBFARAnswerCannotBeDatedAfterToday(t *testing.T) {
+	r := New()
+	m := Material{Name: "abalone", Part: "shell", Source: "wild", BFARRef: "BFAR-1", BFARDate: "2031-01-01"}
+	if _, _, err := r.PutProduct(Product{Name: "Abalone pendant", Materials: []Material{m}}, t0); err == nil || !strings.Contains(err.Error(), "after today") {
+		t.Fatalf("a BFAR answer dated 2031 was accepted: %v", err)
+	}
+	m.BFARDate = today
+	if _, _, err := r.PutProduct(Product{Name: "Abalone pendant", Materials: []Material{m}}, t0); err != nil {
+		t.Fatalf("a BFAR answer dated today was refused: %v", err)
+	}
+}

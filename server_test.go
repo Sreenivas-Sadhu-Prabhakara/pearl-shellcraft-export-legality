@@ -182,3 +182,32 @@ func TestFailedWriteChangesNothing(t *testing.T) {
 		t.Fatalf("a failed save left %q in memory", name())
 	}
 }
+
+// Review, 29 Dec 2026: the sealed copy of a superseded entry printed with no
+// sign that a correction had replaced it. The entry endpoint now says which
+// entry replaced it, and the declaration prints that.
+func TestSupersededEntrySaysWhichEntryReplacedIt(t *testing.T) {
+	srv := newTestServer(t, filepath.Join(t.TempDir(), "data.json"))
+	if err := srv.store.Write(func(reg *legality.Register) error {
+		reg.Log = nil
+		for i, reason := range []string{"", "buyer's name corrected"} {
+			e := legality.Entry{Seq: i + 1, Version: legality.EntryVersion, RecordedAt: "2026-12-29T00:00:00Z", Ref: "INV-1", Reason: reason, Body: json.RawMessage(`{}`)}
+			if i == 1 {
+				e.Supersedes, e.PrevHash = 1, reg.Log[0].Hash
+			}
+			reg.Log = append(reg.Log, e)
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	type entry struct {
+		Seq, Supersedes, SupersededBy int
+	}
+	if got := decode[entry](t, do(t, srv, "GET", "/api/entry?seq=1", nil)); got.SupersededBy != 2 {
+		t.Errorf("entry 1: %+v, want supersededBy 2", got)
+	}
+	if got := decode[entry](t, do(t, srv, "GET", "/api/entry?seq=2", nil)); got.SupersededBy != 0 || got.Supersedes != 1 {
+		t.Errorf("entry 2: %+v", got)
+	}
+}

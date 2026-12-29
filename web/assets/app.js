@@ -110,7 +110,7 @@
 
   var state = null;
   var currentShipment = "";
-  var declarationSource = null; // {kind:"draft"} or {kind:"sealed", entry}
+  var declarationSource = null; // null (the chosen draft) or {kind:"sealed", seq}
 
   function speciesByKey(key) {
     if (!state) return null;
@@ -596,8 +596,13 @@
     var host = byId("declaration");
     clear(host);
     if (declarationSource && declarationSource.kind === "sealed") {
-      var e = declarationSource.entry;
-      renderDeclaration(host, JSON.parse(JSON.stringify(e.body)), "Sealed entry " + e.seq + ", recorded " + e.recordedAt + " · SHA-256 " + e.hash);
+      // Fetched each time it is drawn, so a correction sealed since is shown on the old copy.
+      api("GET", "/api/entry?seq=" + declarationSource.seq).then(function (e) {
+        clear(host);
+        var line = "Sealed entry " + e.seq + ", recorded " + e.recordedAt + " · SHA-256 " + e.hash;
+        if (e.supersedes) line += " · Correction of entry " + e.supersedes + ": " + e.reason;
+        renderDeclaration(host, e.body, line, e.supersededBy);
+      }).catch(fail);
       return;
     }
     if (!currentShipment) { host.appendChild(el("p", "empty", "No shipment chosen. Choose or save one on the Shipments tab first.")); return; }
@@ -606,8 +611,11 @@
 
   function kv(dl, k, v) { add(dl, add(el("div"), el("dt", null, k), el("dd", null, v || "(not given)"))); }
 
-  function renderDeclaration(host, ev, sealedLine) {
+  function renderDeclaration(host, ev, sealedLine, supersededBy) {
     var doc = el("article", "decl");
+    if (supersededBy) {
+      doc.appendChild(el("p", "draft", "SUPERSEDED: entry " + supersededBy + " corrected this record. Do not send this copy; print entry " + supersededBy + " instead."));
+    }
     if (!ev.ready) {
       doc.appendChild(el("p", "draft", "DRAFT: NOT A DECLARATION. " + ev.stops.length + " stop(s) and " + ev.blockers.length + " open item(s) remain. Clear them on the Shipments tab."));
     }
@@ -712,9 +720,7 @@
       td.setAttribute("data-label", "");
       var b = el("button", "btn ghost small", "View declaration");
       b.type = "button";
-      b.addEventListener("click", function () {
-        api("GET", "/api/entry?seq=" + r.seq).then(function (e) { declarationSource = { kind: "sealed", entry: e }; show("declaration"); }).catch(fail);
-      });
+      b.addEventListener("click", function () { declarationSource = { kind: "sealed", seq: r.seq }; show("declaration"); });
       td.appendChild(b);
       tr.appendChild(td);
       tb.appendChild(tr);
