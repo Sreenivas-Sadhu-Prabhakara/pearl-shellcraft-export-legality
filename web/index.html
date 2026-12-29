@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Pearl &amp; Shellcraft Export Legality Organizer · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Shell Export Legality <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your register is stored"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Craft · Philippines · shell, mother-of-pearl and pearl exports</p>
+    <h1>Is every shell in this shipment one you may export, and can you prove it?</h1>
+    <p class="lede">Name the shell and pearl in each product. The tool checks each species against RA 8550 as amended by RA 10654 and BFAR's shell orders. It stops coral, triton, helmet shell, wild giant clam and undersized shell, and sends anything it does not know to BFAR. For each shipment it builds the Export Commodity Clearance paper set, then seals the finished record so it cannot be quietly changed later.</p>
+    <div class="who">
+      <span class="pill">Capiz, mother-of-pearl and pearl-jewellery makers and exporters</span>
+      <span class="pill reg">RA 8550 as amended by RA 10654 · BFAR FAO 11, 157, 158, 168 · CITES</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <p class="banner bad" id="chain-banner" role="alert" hidden></p>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="check" aria-pressed="true">Check a material</button>
+    <button type="button" data-tab="products" aria-pressed="false">Products</button>
+    <button type="button" data-tab="cites" aria-pressed="false">CITES checks</button>
+    <button type="button" data-tab="shipments" aria-pressed="false">Shipments</button>
+    <button type="button" data-tab="declaration" aria-pressed="false">Declaration</button>
+    <button type="button" data-tab="record" aria-pressed="false">Sealed record</button>
+    <button type="button" data-tab="rules" aria-pressed="false">Rules &amp; data</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── quick check ───────── -->
+  <section class="card panel" id="panel-check">
+    <h2>Check one shell or pearl material</h2>
+    <p class="hint">Choose the species, or type the name you know it by. Nothing here is saved. A name the tool does not know comes back as "ask BFAR", never as allowed.</p>
+    <div id="check-editor"></div>
+  </section>
+
+  <!-- ───────── products ───────── -->
+  <section class="card panel" id="panel-products" hidden>
+    <h2>Products and the shell in them</h2>
+    <p class="hint">Record each product once, with every shell or pearl material in it. Shipments are built from these.</p>
+    <div id="product-list"></div>
+    <p class="empty" id="product-empty" hidden>No products yet. Add the first one below, for example a capiz lamp or a mother-of-pearl inlay box.</p>
+    <h3 class="sub" id="product-form-title">Add a product</h3>
+    <div class="field">
+      <label for="product-name">Product name</label>
+      <input type="text" id="product-name" placeholder="for example: capiz pendant lamp, 30 cm" autocomplete="off">
+    </div>
+    <div id="product-materials"></div>
+    <div class="btnrow">
+      <button class="btn ghost" type="button" id="product-add-material">Add another material</button>
+      <button class="btn primary" type="button" id="product-save">Save product</button>
+      <button class="btn ghost" type="button" id="product-new" hidden>Cancel edit</button>
+    </div>
+  </section>
+
+  <!-- ───────── CITES ───────── -->
+  <section class="card panel" id="panel-cites" hidden>
+    <h2>CITES checks: yours to record</h2>
+    <p class="note">The CITES lists changed on <strong>5 March 2026</strong> (CoP20). This tool has no CITES status of its own, so nothing it says about CITES can be out of date. For each species, look it up in the CITES appendices <strong>valid from <span id="cites-floor"></span> or later</strong> and record what you found. A check against an older list counts as not done.</p>
+    <h3 class="sub">Species in your products</h3>
+    <div id="cites-used"></div>
+    <p class="empty" id="cites-used-empty" hidden>No products yet, so no species to check. Add products first, or record a check for any species below.</p>
+    <details class="more">
+      <summary>Other species in this tool's list</summary>
+      <div id="cites-other"></div>
+    </details>
+  </section>
+
+  <!-- ───────── shipments ───────── -->
+  <section class="card panel" id="panel-shipments" hidden>
+    <h2>Shipments</h2>
+    <div class="field">
+      <label for="shipment-pick">Shipment</label>
+      <select id="shipment-pick"></select>
+    </div>
+    <div id="shipment-editor">
+      <div class="row2">
+        <div class="field"><label for="sh-ref">Your reference <span class="hint">for example the invoice number</span></label><input type="text" id="sh-ref" autocomplete="off"></div>
+        <div class="field"><label for="sh-buyer">Buyer (consignee)</label><input type="text" id="sh-buyer" autocomplete="off"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="sh-dest">Country of destination</label><input type="text" id="sh-dest" autocomplete="off"></div>
+        <div class="field"><label for="sh-date">Approximate date of loading <span class="hint">as you expect it</span></label><input type="date" id="sh-date"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="sh-pol">Port of loading</label><input type="text" id="sh-pol" autocomplete="off"></div>
+        <div class="field"><label for="sh-pod">Port of discharge</label><input type="text" id="sh-pod" autocomplete="off"></div>
+      </div>
+      <h3 class="sub">Products in this shipment</h3>
+      <div id="sh-lines"></div>
+      <div class="btnrow">
+        <button class="btn ghost" type="button" id="sh-add-line">Add a product line</button>
+        <button class="btn primary" type="button" id="sh-save">Save shipment</button>
+        <button class="btn ghost danger" type="button" id="sh-delete" hidden>Delete draft</button>
+      </div>
+    </div>
+    <div id="shipment-verdict"></div>
+  </section>
+
+  <!-- ───────── declaration ───────── -->
+  <section class="card panel" id="panel-declaration" hidden>
+    <h2 class="noprint">Buyer legality declaration</h2>
+    <p class="hint noprint">Choose a shipment on the Shipments tab, or open a sealed entry from the Sealed record tab. Print it, or save it as a PDF, from your browser.</p>
+    <div id="declaration"></div>
+    <div class="btnrow noprint"><button class="btn primary" type="button" id="print">Print or save as PDF</button></div>
+  </section>
+
+  <!-- ───────── sealed record ───────── -->
+  <section class="card panel" id="panel-record" hidden>
+    <h2>Sealed record</h2>
+    <p class="hint">Each sealed shipment is one entry, added and never changed. Each entry's SHA-256 hash covers its own content and the hash of the entry before it, so changing any byte of a past entry breaks the chain from that entry on. A correction is a new entry that names the one it replaces and says why. The record lives in your data file: keep a backup copy elsewhere, because the hash shows a change but cannot undo it.</p>
+    <div id="verify-result"></div>
+    <div class="btnrow"><button class="btn ghost" type="button" id="verify">Check the chain again</button></div>
+    <div id="log"></div>
+    <p class="empty" id="log-empty" hidden>Nothing sealed yet. A shipment can be sealed once it has no stop and no open item.</p>
+  </section>
+
+  <!-- ───────── rules & data ───────── -->
+  <section class="card panel" id="panel-rules" hidden>
+    <h2>Your details</h2>
+    <div class="row2">
+      <div class="field"><label for="set-name">Exporter's name <span class="hint">printed on the declaration</span></label><input type="text" id="set-name" autocomplete="off"></div>
+      <div class="field"><label for="set-company">Company</label><input type="text" id="set-company" autocomplete="off"></div>
+    </div>
+    <div class="field"><label for="set-address">Address</label><input type="text" id="set-address" autocomplete="off"></div>
+    <div class="btnrow"><button class="btn primary" type="button" id="set-save">Save details</button></div>
+    <p class="hint">Your data file: <code id="data-file-full"></code>. Only your user account on this computer can read it. Nothing is sent anywhere.</p>
+
+    <h2 class="gap-top">The rules this tool applies</h2>
+    <p class="note">Rule book checked on <strong id="rules-asof"></strong>. Most shell orders come from BFAR's <em>Summary of Export Regulations</em>, uploaded in June 2021, so later changes may be missing. A species not in this list is answered "ask BFAR", never "allowed". This tool does not make anyone compliant. It shows which rule each answer came from.</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Species rules">
+      <table class="breakdown stack" id="species-table">
+        <thead><tr><th>Species</th><th>What the rule says</th><th>Minimum size</th><th>Source</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <h3 class="sub">Sources</h3>
+    <div id="sources"></div>
+    <h3 class="sub">Related Open MSME tools</h3>
+    <ul class="links">
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/first-export-documentation-kit/">First-Export Documentation Kit</a>: commercial invoice and packing list for a first export.</li>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/wholesale-linesheet-generator/">Wholesale Linesheet Generator</a>: the catalogue you send buyers.</li>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/living-wage-craft-pricing-calculator/">Living-Wage Craft Pricing Calculator</a>: what to charge for the work.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a> · MIT licence · no data leaves this computer</span>
+    <span>Not legal advice. Check with BFAR before you ship.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

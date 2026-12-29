@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Pearl &amp; Shellcraft Export Legality Organizer · Open MSME</title>
+<meta name="description" content="A free tool for Philippine capiz, mother-of-pearl and pearl exporters. It checks each shell species against RA 8550 as amended by RA 10654 and BFAR's shell orders, builds the Export Commodity Clearance paper set and a buyer declaration, and keeps a hash-chained record of each shipment's proof of legal sourcing.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Shell Export Legality <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Craft · Philippines · shell, mother-of-pearl and pearl exports</p>
+    <h1>Pearl and shellcraft export legality organizer</h1>
+    <p class="lede">A buyer's order for capiz lamps or mother-of-pearl boxes can be seized at the port because of one shell in it. This tool checks each shell and pearl species you use against the Philippine rules, stops the ones that cannot go, and gathers the papers for the ones that can. It then seals each shipment's proof of legal sourcing so it cannot be quietly changed later.</p>
+    <div class="who">
+      <span class="pill">Capiz, mother-of-pearl and pearl-jewellery makers and exporters</span>
+      <span class="pill reg">RA 8550 as amended by RA 10654 · BFAR FAO 11, 157, 158, 168 · CITES</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Names the species</h3><p>Choose the species or type the name you use: "kapis", "capiz shell" and "windowpane oyster" are the same shell. A name it does not know comes back as "ask BFAR", never as allowed. Names that cover several species with different rules, such as "mother-of-pearl", make you choose.</p></div>
+      <div class="feat"><h3>Stops what cannot go</h3><p>Coral, raw or worked. Triton and helmet shells. Wild giant clams. Tridacna crocea. Capiz under 80 mm, gold-lip and black-lip shell under their minimums. A typed name containing "coral", "triton" or "helmet" stops too.</p></div>
+      <div class="feat"><h3>Keeps CITES honest</h3><p>The CITES lists changed on 5 March 2026. The tool holds no CITES status of its own. You record what the current list says for each species, and a check against an older list counts as not done.</p></div>
+      <div class="feat"><h3>Builds the paper set</h3><p>The boxes on BFAR's ECC application form, the regular-ECC papers of FAO No. 233-1, and what each material adds, such as a CITES permit or the farmed-pearl special permit. A paper counts only when you record its number.</p></div>
+      <div class="feat"><h3>Seals the proof</h3><p>A finished shipment is sealed into an append-only record with a SHA-256 hash chain. Change any byte later and the check names the entry where the chain breaks. A correction is a new entry that says why.</p></div>
+    </div>
+
+    <h2>Who it's for</h2>
+    <p>Small makers and exporters in the Philippines who work with capiz (windowpane oyster), mother-of-pearl, top shells and pearls, and sell to buyers abroad who ask for proof of legal sourcing. It is for the owner who does the export papers themselves.</p>
+
+    <h2>A worked example (made up)</h2>
+    <p><strong>Every name and number in this example is invented.</strong> Use the shape, not the figures.</p>
+    <p>An exporter in Roxas City ships to Japan: 120 capiz pendant lamps (36.5 kg, FOB US$ 1,800.00) and 40 gold-lip mother-of-pearl inlay boxes (12.250 kg, FOB US$ 2,400.00).</p>
+    <ul>
+      <li><strong>Capiz.</strong> The supplier declares the smallest whole shell used was 85 mm across. The minimum is 80 mm (FAO No. 157), and 85.0 is not below 80.0, so the size check passes. Had it been 79.9 mm, the material would stop.</li>
+      <li><strong>Gold-lip.</strong> The exporter measures the smallest shell at 150 mm. Measured <em>outside</em>, that is below the 19 cm (190 mm) minimum and stops. Measured <em>inside</em>, it is not below the 14 cm (140 mm) minimum. The tool asks which way it was measured and never mixes the two.</li>
+      <li><strong>CITES.</strong> The exporter looks up both species in the appendices valid from 5 March 2026 and records the result and the date.</li>
+      <li><strong>Papers.</strong> 11 in all: the ECC (through BFAR's online ECCAS), proforma invoice, packing list, export declaration, Auxiliary Invoice or transport permit, batch-traceability certificate for wild-gathered stock, one proof of legal source per species, and three papers that apply only in some cases (pre-shipment inspection, health certificate, authorization letter). Each of those three needs a reason if marked not needed. Japan is not in the EU, so no catch certificate is added.</li>
+      <li><strong>Totals.</strong> 120 + 40 = 160 pieces; 36.500 + 12.250 = 48.750 kg; US$ 1,800.00 + 2,400.00 = US$ 4,200.00.</li>
+    </ul>
+    <p>With every paper recorded, the shipment can be sealed and its declaration printed.</p>
+
+    <h2>The rules it implements</h2>
+    <ul>
+      <li><strong>RA 8550 as amended by RA 10654</strong>: Sec. 96 bans gathering, selling or exporting coral, raw or processed, except for research. Sec. 102 makes exporting a CITES Appendix I aquatic species unlawful. Sec. 105 makes any export in breach of the Code unlawful. Sec. 110 covers shellfish below the minimum size.</li>
+      <li><strong>FAO No. 157 (1986)</strong>: kapis (Placuna placenta) may not be gathered below 80 mm diameter, and gathering needs a permit.</li>
+      <li><strong>FAO No. 11 (1935)</strong>: gold-lip 19 cm outside or 14 cm inside; black-lip 11 cm outside or 9 cm inside; rough top shell 7.5 cm; Hirose 5 cm; green snail 9 cm. The smooth top shell's figure is printed as "80 cm" in BFAR's summary, which is almost certainly a misprint, so the tool sends you to BFAR rather than guess.</li>
+      <li><strong>FAO No. 158</strong>: no gathering, trading or possessing for sale of molluscs of the genus Triton (Charonia) or Cassis.</li>
+      <li><strong>FAO No. 168 (1990) and No. 168-2 (1996)</strong>: no export of wild Tridacna gigas, Tridacna derasa or Hippopus porcellanus. CITES-listed molluscs may be exported only if cultured. The order that allowed Tridacna crocea was suspended.</li>
+      <li><strong>FAO No. 93 (1970)</strong>: a special permit is needed before farmed pearls are exported. <strong>FAO No. 145 (1984)</strong>: an Auxiliary Invoice is needed before any shell is transported. <strong>FAO No. 233-1 (2011)</strong> and <strong>BFAR form FN-FCS-016 (2024)</strong>: the ECC paper set.</li>
+    </ul>
+    <p>Most of the shell orders come from BFAR's <em>Summary of Export Regulations</em>, uploaded in June 2021, so later changes may be missing. The tool shows the source of every answer, and the README lists each with its link and date.</p>
+
+    <h2>How to run it</h2>
+    <p>You need Go 1.25 or newer. Download the source, then build and run:</p>
+    <pre tabindex="0"><code>git clone https://github.com/sreenivas-sadhu-prabhakara/pearl-shellcraft-export-legality
+cd pearl-shellcraft-export-legality
+go build
+./pearl-shellcraft-export-legality -addr 127.0.0.1:8080 -data ./pearl-shellcraft-export-legality-data.json</code></pre>
+    <p>Open <code>http://127.0.0.1:8080</code> in your browser. Everything stays in that one data file on your computer. The tool sends nothing anywhere. Back up the file: the hash chain can show that a past record was changed, but it cannot undo the change.</p>
+
+    <h2>What it does not do</h2>
+    <ul>
+      <li>It does not file anything with BFAR or CITES, and it is not a permit. The declaration is in the tool's own layout, not a prescribed form.</li>
+      <li>It holds no CITES status of its own and does not hold BFAR's FAO No. 208 list of rare, threatened and endangered species.</li>
+      <li>It does not compute BFAR fees, assemble the Special ECC for samples, trade fairs or personal shipments, or check the buyer's import rules.</li>
+      <li>It cannot sync between computers. One data file, one machine.</li>
+      <li>It does not make you compliant. It shows which rule each answer came from, so you can check it.</li>
+    </ul>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a> · MIT licence</span>
+    <span>Not legal advice. Check with BFAR before you ship.</span>
+  </div>
+</footer>
+<script src="assets/ui.js"></script>
+</body>
+</html>
